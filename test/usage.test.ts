@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { fetchUsage, discover, readOpenRouterKey } from "../server/usage.ts";
+import { fetchUsage, discover, readOpenRouterKey, formatExpiresIn } from "../server/usage.ts";
 
 describe("OpenRouter Usage Plugin", () => {
   const originalEnv = process.env.OPENROUTER_API_KEY;
@@ -15,6 +15,29 @@ describe("OpenRouter Usage Plugin", () => {
     } else {
       delete process.env.OPENROUTER_API_KEY;
     }
+  });
+
+  describe("formatExpiresIn", () => {
+    it("returns 'Never' when expiresAt is null or undefined", () => {
+      assert.strictEqual(formatExpiresIn(null), "Never");
+      assert.strictEqual(formatExpiresIn(undefined), "Never");
+      assert.strictEqual(formatExpiresIn("invalid-date"), "Never");
+    });
+
+    it("formats future expiry as days until expiry", () => {
+      const now = new Date("2026-11-02T12:00:00Z");
+      const in30Days = new Date("2026-12-02T12:00:00Z").toISOString();
+      assert.strictEqual(formatExpiresIn(in30Days, now), "30 days");
+
+      const in1Day = new Date("2026-11-03T10:00:00Z").toISOString();
+      assert.strictEqual(formatExpiresIn(in1Day, now), "1 day");
+    });
+
+    it("returns 'Expired' for dates in the past", () => {
+      const now = new Date("2026-11-02T12:00:00Z");
+      const inPast = new Date("2026-11-01T12:00:00Z").toISOString();
+      assert.strictEqual(formatExpiresIn(inPast, now), "Expired");
+    });
   });
 
   describe("readOpenRouterKey & discover", () => {

@@ -16,6 +16,18 @@ import {
 } from "@getpaseo/plugin/server/usage";
 import type { Input } from "../shared/input.js";
 
+export function formatExpiresIn(expiresAt?: string | null, now: Date = new Date()): string {
+  if (!expiresAt) return "Never";
+  const expDate = new Date(expiresAt);
+  if (Number.isNaN(expDate.getTime())) return "Never";
+
+  const diffMs = expDate.getTime() - now.getTime();
+  if (diffMs <= 0) return "Expired";
+
+  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  return diffDays === 1 ? "1 day" : `${diffDays} days`;
+}
+
 export const openRouterKeyAuthSchema = z.object({
   data: z.object({
     label: z.string().nullish(),
@@ -189,13 +201,11 @@ export async function fetchUsage(
       : `•••• ${defaultTail || "active"}`);
 
   details.push({ id: "key_name", label: "Key Name", value: displayName });
-  if (data.expires_at) {
-    details.push({
-      id: "expires_at",
-      label: "Expires",
-      value: new Date(data.expires_at).toLocaleDateString(),
-    });
-  }
+  details.push({
+    id: "expires_at",
+    label: "Expires",
+    value: formatExpiresIn(data.expires_at),
+  });
   details.push({
     id: "monthly_spend",
     label: "30-Day Spend",

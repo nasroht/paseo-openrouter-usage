@@ -94,7 +94,7 @@ Balances:
   Remaining: 9.9994 remaining, 10.00 limit (usd) [remaining_credits]
 Details:
   Key: my-openrouter-key
-  Expires: 2026-12-02
+  Expires: 30 days
   30-Day Spend: $0.0006
 ```
 
