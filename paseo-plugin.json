@@ -1,0 +1,7 @@
+{
+  "id": "openrouter-usage-source",
+  "name": "OpenRouter Usage Source",
+  "requirements": {
+    "paseo": ">=0.11.0"
+  }
+}

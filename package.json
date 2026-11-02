@@ -1,0 +1,45 @@
+{
+  "name": "paseo-openrouter-usage",
+  "version": "0.1.0",
+  "description": "OpenRouter credit balance, monthly limit, and key usage monitor for Paseo",
+  "author": "nasroht",
+  "license": "MIT",
+  "homepage": "https://github.com/nasroht/paseo-openrouter-usage#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nasroht/paseo-openrouter-usage.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nasroht/paseo-openrouter-usage/issues"
+  },
+  "keywords": [
+    "paseo",
+    "paseo-plugin",
+    "openrouter",
+    "usage",
+    "quota",
+    "credits"
+  ],
+  "type": "module",
+  "files": [
+    "paseo-plugin.json",
+    "OVERVIEW.md",
+    "index.server.ts",
+    "icon.svg",
+    "server/",
+    "shared/"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/usage.test.ts",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@getpaseo/plugin": ">=0.11.0",
+    "zod": "^3.23.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
