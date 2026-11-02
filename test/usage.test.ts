@@ -95,9 +95,37 @@ describe("OpenRouter Usage Plugin", () => {
 
         // Details verification
         assert.ok(report.details && report.details.length >= 2);
-        const keyDetail = report.details!.find((d) => d.id === "key_label");
+        const keyDetail = report.details!.find((d) => d.id === "key_name");
         assert.ok(keyDetail);
         assert.strictEqual(keyDetail!.value, "production-backup-key");
+      }
+    });
+
+    it("masks default sk-or- key labels into clean tail indicators", async () => {
+      process.env.OPENROUTER_API_KEY = "mock-openrouter-masked";
+
+      const mockResponse = {
+        data: {
+          label: "sk-or-v1-97c...7ea",
+          limit: 10.0,
+          limit_remaining: 10.0,
+          usage: 0,
+        },
+      };
+
+      const mockFetch = async () =>
+        new Response(JSON.stringify(mockResponse), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+
+      const report = await fetchUsage({ source: "env", keyHash: "abc" }, mockFetch as unknown as typeof fetch);
+
+      assert.strictEqual(report.status, "available");
+      if (report.status === "available") {
+        const keyDetail = report.details!.find((d) => d.id === "key_name");
+        assert.ok(keyDetail);
+        assert.strictEqual(keyDetail!.value, "•••• 7ea");
       }
     });
 

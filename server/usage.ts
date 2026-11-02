@@ -180,9 +180,15 @@ export async function fetchUsage(
     });
   }
 
-  if (data.label) {
-    details.push({ id: "key_label", label: "Key", value: data.label });
-  }
+  // Display friendly key name (avoid exposing sk-or- prefix or raw key strings)
+  const defaultTail = data.label ? data.label.split("...").pop()?.replace(/^[.\-_]/, "") : "active";
+  const displayName =
+    process.env.OPENROUTER_KEY_NAME?.trim() ||
+    (data.label && !data.label.startsWith("sk-or-")
+      ? data.label
+      : `•••• ${defaultTail || "active"}`);
+
+  details.push({ id: "key_name", label: "Key Name", value: displayName });
   if (data.expires_at) {
     details.push({
       id: "expires_at",
